@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Company Links - JobLens{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-link-45deg"></i> Upload Company Links File</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Upload a file (CSV, Excel, or TXT) containing company URLs. 
+                    The system will scan each company's careers page and find matching job opportunities.
+                </p>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.file.id_for_label }}" class="form-label">
+                            <strong>{{ form.file.label }}</strong>
+                        </label>
+                        {{ form.file }}
+                        {% if form.file.help_text %}
+                            <div class="form-text">{{ form.file.help_text }}</div>
+                        {% endif %}
+                        {% if form.file.errors %}
+                            <div class="text-danger">
+                                {% for error in form.file.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>File Format Examples:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li><strong>CSV:</strong> One URL per line or column</li>
+                            <li><strong>Excel:</strong> URLs in any column</li>
+                            <li><strong>TXT:</strong> One URL per line</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Note:</strong>
+                        Processing may take a few minutes depending on the number of links.
+                        Make sure you have uploaded a CV first for best matching results.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-upload"></i> Upload & Process Links
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

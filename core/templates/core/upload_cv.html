@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload CV - JobLens{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-file-earmark-person"></i> Upload Your CV</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Upload your CV (PDF, DOCX, or TXT) to extract skills, technologies, and job titles.
+                    The system will use this information to match relevant job opportunities.
+                </p>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.file.id_for_label }}" class="form-label">
+                            <strong>{{ form.file.label }}</strong>
+                        </label>
+                        {{ form.file }}
+                        {% if form.file.help_text %}
+                            <div class="form-text">{{ form.file.help_text }}</div>
+                        {% endif %}
+                        {% if form.file.errors %}
+                            <div class="text-danger">
+                                {% for error in form.file.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>Supported formats:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>PDF (.pdf)</li>
+                            <li>Microsoft Word (.docx)</li>
+                            <li>Plain Text (.txt)</li>
+                        </ul>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-upload"></i> Upload & Process CV
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

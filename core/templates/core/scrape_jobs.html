@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Scrape Jobs - JobLens{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0"><i class="bi bi-search"></i> Scrape Jobs from Job Boards</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">
+                    Search for jobs on popular job boards. Results will be automatically matched against your uploaded CV.
+                </p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.keywords.id_for_label }}" class="form-label">
+                            <strong>{{ form.keywords.label }}</strong>
+                        </label>
+                        {{ form.keywords }}
+                        {% if form.keywords.errors %}
+                            <div class="text-danger">
+                                {% for error in form.keywords.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.location.id_for_label }}" class="form-label">
+                            {{ form.location.label }}
+                        </label>
+                        {{ form.location }}
+                        {% if form.location.errors %}
+                            <div class="text-danger">
+                                {% for error in form.location.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.source.id_for_label }}" class="form-label">
+                                <strong>{{ form.source.label }}</strong>
+                            </label>
+                            {{ form.source }}
+                            {% if form.source.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.source.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.max_results.id_for_label }}" class="form-label">
+                                <strong>{{ form.max_results.label }}</strong>
+                            </label>
+                            {{ form.max_results }}
+                            {% if form.max_results.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.max_results.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> <strong>Important:</strong>
+                        Job board scraping may be limited due to anti-scraping measures. 
+                        The scrapers are placeholder implementations and may require adjustments for production use.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-info btn-lg text-white">
+                            <i class="bi bi-search"></i> Search Jobs
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
