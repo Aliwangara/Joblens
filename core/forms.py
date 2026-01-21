@@ -102,6 +102,9 @@ class JobSearchForm(forms.Form):
         choices=[
             ('indeed', 'Indeed'),
             ('linkedin', 'LinkedIn'),
+            ('glassdoor', 'Glassdoor'),
+            ('monster', 'Monster'),
+            ('ziprecruiter', 'ZipRecruiter'),
         ],
         required=True,
         widget=forms.Select(attrs={

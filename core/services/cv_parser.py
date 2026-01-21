@@ -6,6 +6,8 @@ import re
 import os
 from typing import List, Dict
 from django.core.files.uploadedfile import UploadedFile
+from django.core.files.base import File
+from django.db.models.fields.files import FieldFile
 
 try:
     import PyPDF2
@@ -55,10 +57,25 @@ class CVParser:
         Initialize parser with a CV file.
         
         Args:
-            cv_file: Django UploadedFile or file path
+            cv_file: Django UploadedFile, FieldFile, or file path
         """
         self.cv_file = cv_file
         self.text = ""
+        
+        # Handle Django FieldFile - get the actual file path
+        if isinstance(cv_file, FieldFile):
+            self.file_path = cv_file.path
+            self.file_name = cv_file.name
+            self.is_field_file = True
+        elif isinstance(cv_file, (UploadedFile, File)):
+            self.file_path = None
+            self.file_name = cv_file.name
+            self.is_field_file = False
+        else:
+            # Assume it's a file path string
+            self.file_path = cv_file
+            self.file_name = os.path.basename(cv_file)
+            self.is_field_file = False
 
     def extract_text(self) -> str:
         """
@@ -67,11 +84,7 @@ class CVParser:
         Returns:
             Extracted text as string
         """
-        if isinstance(self.cv_file, UploadedFile):
-            filename = self.cv_file.name
-            file_extension = os.path.splitext(filename)[1].lower()
-        else:
-            file_extension = os.path.splitext(self.cv_file)[1].lower()
+        file_extension = os.path.splitext(self.file_name)[1].lower()
 
         if file_extension == '.pdf':
             return self._extract_from_pdf()
@@ -89,13 +102,21 @@ class CVParser:
         # Try pdfplumber first (better extraction)
         if pdfplumber:
             try:
-                if isinstance(self.cv_file, UploadedFile):
-                    self.cv_file.seek(0)
-                    with pdfplumber.open(self.cv_file) as pdf:
-                        for page in pdf.pages:
-                            text += page.extract_text() or ""
+                if self.is_field_file or isinstance(self.cv_file, (UploadedFile, File)):
+                    # For FieldFile or UploadedFile, open the file
+                    if isinstance(self.cv_file, FieldFile):
+                        with self.cv_file.open('rb') as f:
+                            with pdfplumber.open(f) as pdf:
+                                for page in pdf.pages:
+                                    text += page.extract_text() or ""
+                    else:
+                        self.cv_file.seek(0)
+                        with pdfplumber.open(self.cv_file) as pdf:
+                            for page in pdf.pages:
+                                text += page.extract_text() or ""
                 else:
-                    with pdfplumber.open(self.cv_file) as pdf:
+                    # File path
+                    with pdfplumber.open(self.file_path) as pdf:
                         for page in pdf.pages:
                             text += page.extract_text() or ""
                 if text.strip():
@@ -106,15 +127,23 @@ class CVParser:
         # Fallback to PyPDF2
         if PyPDF2:
             try:
-                if isinstance(self.cv_file, UploadedFile):
-                    self.cv_file.seek(0)
-                    pdf_reader = PyPDF2.PdfReader(self.cv_file)
+                if self.is_field_file or isinstance(self.cv_file, (UploadedFile, File)):
+                    if isinstance(self.cv_file, FieldFile):
+                        with self.cv_file.open('rb') as f:
+                            pdf_reader = PyPDF2.PdfReader(f)
+                            for page in pdf_reader.pages:
+                                text += page.extract_text() or ""
+                    else:
+                        self.cv_file.seek(0)
+                        pdf_reader = PyPDF2.PdfReader(self.cv_file)
+                        for page in pdf_reader.pages:
+                            text += page.extract_text() or ""
                 else:
-                    with open(self.cv_file, 'rb') as f:
+                    # File path
+                    with open(self.file_path, 'rb') as f:
                         pdf_reader = PyPDF2.PdfReader(f)
-                
-                for page in pdf_reader.pages:
-                    text += page.extract_text() or ""
+                        for page in pdf_reader.pages:
+                            text += page.extract_text() or ""
             except Exception as e:
                 print(f"PyPDF2 extraction failed: {e}")
 
@@ -127,11 +156,16 @@ class CVParser:
 
         text = ""
         try:
-            if isinstance(self.cv_file, UploadedFile):
-                self.cv_file.seek(0)
-                doc = Document(self.cv_file)
+            if self.is_field_file or isinstance(self.cv_file, (UploadedFile, File)):
+                if isinstance(self.cv_file, FieldFile):
+                    with self.cv_file.open('rb') as f:
+                        doc = Document(f)
+                else:
+                    self.cv_file.seek(0)
+                    doc = Document(self.cv_file)
             else:
-                doc = Document(self.cv_file)
+                # File path
+                doc = Document(self.file_path)
             
             for paragraph in doc.paragraphs:
                 text += paragraph.text + "\n"
@@ -143,20 +177,33 @@ class CVParser:
     def _extract_from_txt(self) -> str:
         """Extract text from TXT file."""
         try:
-            if isinstance(self.cv_file, UploadedFile):
-                self.cv_file.seek(0)
-                text = self.cv_file.read().decode('utf-8')
+            if self.is_field_file or isinstance(self.cv_file, (UploadedFile, File)):
+                if isinstance(self.cv_file, FieldFile):
+                    with self.cv_file.open('r', encoding='utf-8') as f:
+                        text = f.read()
+                else:
+                    self.cv_file.seek(0)
+                    text = self.cv_file.read().decode('utf-8')
             else:
-                with open(self.cv_file, 'r', encoding='utf-8') as f:
+                # File path
+                with open(self.file_path, 'r', encoding='utf-8') as f:
                     text = f.read()
         except UnicodeDecodeError:
             # Try different encoding
-            if isinstance(self.cv_file, UploadedFile):
-                self.cv_file.seek(0)
-                text = self.cv_file.read().decode('latin-1')
-            else:
-                with open(self.cv_file, 'r', encoding='latin-1') as f:
-                    text = f.read()
+            try:
+                if self.is_field_file or isinstance(self.cv_file, (UploadedFile, File)):
+                    if isinstance(self.cv_file, FieldFile):
+                        with self.cv_file.open('r', encoding='latin-1') as f:
+                            text = f.read()
+                    else:
+                        self.cv_file.seek(0)
+                        text = self.cv_file.read().decode('latin-1')
+                else:
+                    # File path
+                    with open(self.file_path, 'r', encoding='latin-1') as f:
+                        text = f.read()
+            except Exception as e:
+                raise ValueError(f"Error reading text file: {e}")
 
         return text.strip()
 

@@ -15,17 +15,22 @@ import time
 class CompanyLinkScanner:
     """Service for scanning company career pages from uploaded link files."""
 
-    def __init__(self, delay: float = 2.0):
+    def __init__(self, delay: float = 3.0):
         """
         Initialize scanner with delay between requests.
         
         Args:
-            delay: Delay in seconds between requests (default: 2.0)
+            delay: Delay in seconds between requests (default: 3.0)
         """
         self.delay = delay
         self.session = requests.Session()
         self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+            'Accept-Language': 'en-US,en;q=0.5',
+            'Accept-Encoding': 'gzip, deflate',
+            'Connection': 'keep-alive',
+            'Upgrade-Insecure-Requests': '1',
         })
 
     def extract_links_from_file(self, file_path: str) -> List[str]:
@@ -195,7 +200,18 @@ class CompanyLinkScanner:
         
         try:
             time.sleep(self.delay)  # Rate limiting
-            response = self.session.get(url, timeout=10)
+            response = self.session.get(url, timeout=15, allow_redirects=True)
+            
+            # Handle rate limiting and forbidden errors
+            if response.status_code == 429:
+                print(f"Rate limited for {url}, waiting longer...")
+                time.sleep(10)  # Wait longer if rate limited
+                return []  # Return empty to avoid further rate limiting
+            
+            if response.status_code == 403:
+                print(f"Access forbidden for {url} - likely anti-scraping protection")
+                return []
+            
             response.raise_for_status()
             
             soup = BeautifulSoup(response.text, 'lxml')

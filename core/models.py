@@ -63,6 +63,9 @@ class Job(models.Model):
     SOURCE_CHOICES = [
         ('indeed', 'Indeed'),
         ('linkedin', 'LinkedIn'),
+        ('glassdoor', 'Glassdoor'),
+        ('monster', 'Monster'),
+        ('ziprecruiter', 'ZipRecruiter'),
         ('company_page', 'Company Career Page'),
         ('uploaded_links', 'Uploaded Company Links'),
     ]

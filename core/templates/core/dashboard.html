@@ -17,7 +17,9 @@
     <div class="col-md-12">
         <div class="card">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-file-earmark-person"></i> Your CV Summary</h5>
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-person"></i> Your CV Summary
+                </h5>
             </div>
             <div class="card-body">
                 <div class="row">
@@ -28,16 +30,20 @@
                     <div class="col-md-6">
                         <p><strong>Skills Detected:</strong></p>
                         <div class="d-flex flex-wrap gap-2">
-                            {% for skill in cv.skills.all|slice:":10" %}
+                            {% for skill in cv.skills.all|slice:"0:10" %}
                                 <span class="badge bg-secondary">{{ skill.name }}</span>
                             {% endfor %}
                             {% if cv.skills.count > 10 %}
-                                <span class="badge bg-light text-dark">+{{ cv.skills.count|add:"-10" }} more</span>
+                                <span class="badge bg-light text-dark">
+                                    +{{ cv.skills.count|add:"-10" }} more
+                                </span>
                             {% endif %}
                         </div>
+
                         {% if cv.detected_job_titles %}
-                        <p class="mt-2"><strong>Job Titles:</strong>
-                            {% for title in cv.detected_job_titles|slice:":5" %}
+                        <p class="mt-2">
+                            <strong>Job Titles:</strong>
+                            {% for title in cv.detected_job_titles|slice:"0:5" %}
                                 <span class="badge bg-info">{{ title }}</span>
                             {% endfor %}
                         </p>
@@ -50,8 +56,10 @@
 </div>
 {% else %}
 <div class="alert alert-warning">
-    <i class="bi bi-exclamation-triangle"></i> No CV uploaded yet. 
-    <a href="{% url 'upload_cv' %}" class="alert-link">Upload your CV</a> to start matching jobs.
+    <i class="bi bi-exclamation-triangle"></i>
+    No CV uploaded yet.
+    <a href="{% url 'upload_cv' %}" class="alert-link">Upload your CV</a>
+    to start matching jobs.
 </div>
 {% endif %}
 
@@ -60,43 +68,57 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filters</h5>
+                <h5 class="mb-0">
+                    <i class="bi bi-funnel"></i> Filters
+                </h5>
             </div>
             <div class="card-body">
                 <form method="get" class="row g-3">
                     <div class="col-md-3">
-                        <label for="min_score" class="form-label">Min Match Score</label>
-                        <input type="number" class="form-control" id="min_score" name="min_score" 
-                               value="{{ min_score }}" min="0" max="100" step="5">
+                        <label class="form-label">Min Match Score</label>
+                        <input type="number" class="form-control"
+                               name="min_score"
+                               value="{{ min_score }}"
+                               min="0" max="100" step="5">
                     </div>
+
                     <div class="col-md-3">
-                        <label for="tech" class="form-label">Technology/Keyword</label>
-                        <input type="text" class="form-control" id="tech" name="tech" 
-                               value="{{ tech_filter }}" placeholder="e.g., Python">
+                        <label class="form-label">Technology / Keyword</label>
+                        <input type="text" class="form-control"
+                               name="tech"
+                               value="{{ tech_filter }}"
+                               placeholder="e.g. Python">
                     </div>
+
                     <div class="col-md-3">
-                        <label for="company" class="form-label">Company</label>
-                        <select class="form-select" id="company" name="company">
+                        <label class="form-label">Company</label>
+                        <select class="form-select" name="company">
                             <option value="">All Companies</option>
                             {% for company in companies %}
-                                <option value="{{ company.name }}" {% if company_filter == company.name %}selected{% endif %}>
+                                <option value="{{ company.name }}"
+                                    {% if company_filter == company.name %}selected{% endif %}>
                                     {{ company.name }}
                                 </option>
                             {% endfor %}
                         </select>
                     </div>
+
                     <div class="col-md-3">
-                        <label for="source" class="form-label">Source</label>
-                        <select class="form-select" id="source" name="source">
+                        <label class="form-label">Source</label>
+                        <select class="form-select" name="source">
                             <option value="">All Sources</option>
                             <option value="indeed" {% if source_filter == 'indeed' %}selected{% endif %}>Indeed</option>
                             <option value="linkedin" {% if source_filter == 'linkedin' %}selected{% endif %}>LinkedIn</option>
+                            <option value="glassdoor" {% if source_filter == 'glassdoor' %}selected{% endif %}>Glassdoor</option>
+                            <option value="monster" {% if source_filter == 'monster' %}selected{% endif %}>Monster</option>
+                            <option value="ziprecruiter" {% if source_filter == 'ziprecruiter' %}selected{% endif %}>ZipRecruiter</option>
                             <option value="company_page" {% if source_filter == 'company_page' %}selected{% endif %}>Company Page</option>
                             <option value="uploaded_links" {% if source_filter == 'uploaded_links' %}selected{% endif %}>Uploaded Links</option>
                         </select>
                     </div>
+
                     <div class="col-12">
-                        <button type="submit" class="btn btn-primary">
+                        <button class="btn btn-primary">
                             <i class="bi bi-search"></i> Apply Filters
                         </button>
                         <a href="{% url 'dashboard' %}" class="btn btn-secondary">
@@ -113,78 +135,82 @@
 <div class="row">
     <div class="col-12">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between">
                 <h5 class="mb-0">
-                    <i class="bi bi-briefcase"></i> Matched Jobs 
+                    <i class="bi bi-briefcase"></i>
+                    Matched Jobs
                     <span class="badge bg-primary">{{ match_results.count }}</span>
                 </h5>
             </div>
+
             <div class="card-body">
                 {% if match_results %}
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Match Score</th>
-                                    <th>Job Title</th>
-                                    <th>Company</th>
-                                    <th>Location</th>
-                                    <th>Source</th>
-                                    <th>Matching Keywords</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for match in match_results %}
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center">
-                                            <strong class="me-2">{{ match.match_score|floatformat:1 }}%</strong>
-                                            <div class="progress" style="width: 100px; height: 20px;">
-                                                {% if match.match_score >= 70 %}
-                                                    <div class="progress-bar bg-success" role="progressbar" 
-                                                         style="width: {{ match.match_score }}%"></div>
-                                                {% elif match.match_score >= 40 %}
-                                                    <div class="progress-bar bg-warning" role="progressbar" 
-                                                         style="width: {{ match.match_score }}%"></div>
-                                                {% else %}
-                                                    <div class="progress-bar bg-danger" role="progressbar" 
-                                                         style="width: {{ match.match_score }}%"></div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><strong>{{ match.job.title }}</strong></td>
-                                    <td>{{ match.job.company.name }}</td>
-                                    <td>{{ match.job.location|default:"N/A" }}</td>
-                                    <td>
-                                        <span class="badge bg-info">{{ match.job.get_source_display }}</span>
-                                    </td>
-                                    <td>
-                                        {% for keyword in match.matching_keywords|slice:":5" %}
-                                            <span class="badge bg-secondary me-1">{{ keyword }}</span>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Score</th>
+                                <th>Job</th>
+                                <th>Company</th>
+                                <th>Location</th>
+                                <th>Source</th>
+                                <th>Keywords</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for match in match_results %}
+                            <tr>
+                                <td><strong>{{ match.match_score|floatformat:1 }}%</strong></td>
+
+                                <td><strong>{{ match.job.title|default:"Untitled" }}</strong></td>
+
+                                <td>{{ match.job.company.name|default:"Unknown" }}</td>
+
+                                <td>{{ match.job.location|default:"N/A" }}</td>
+
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ match.job.get_source_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if match.matching_keywords %}
+                                        {% for keyword in match.matching_keywords|slice:"0:5" %}
+                                            <span class="badge bg-secondary me-1">
+                                                {{ keyword }}
+                                            </span>
                                         {% endfor %}
                                         {% if match.matching_keywords|length > 5 %}
-                                            <span class="badge bg-light text-dark">+{{ match.matching_keywords|length|add:"-5" }}</span>
+                                            <span class="badge bg-light text-dark">
+                                                +{{ match.matching_keywords|length|add:"-5" }}
+                                            </span>
                                         {% endif %}
-                                    </td>
-                                    <td>
-                                        <a href="{{ match.job.url }}" target="_blank" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-box-arrow-up-right"></i> Apply
+                                    {% else %}
+                                        <span class="text-muted">None</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if match.job.url %}
+                                        <a href="{{ match.job.url }}" target="_blank"
+                                           class="btn btn-sm btn-primary">
+                                            Apply
                                         </a>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
                 {% else %}
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> No matched jobs found. 
-                        {% if not cv %}
-                            <a href="{% url 'upload_cv' %}" class="alert-link">Upload a CV</a> or
-                        {% endif %}
-                        <a href="{% url 'scrape_jobs' %}" class="alert-link">scrape some jobs</a> to get started.
+                        No matched jobs found.
+                        <a href="{% url 'scrape_jobs' %}" class="alert-link">
+                            Scrape jobs
+                        </a>
                     </div>
                 {% endif %}
             </div>
@@ -192,4 +218,3 @@
     </div>
 </div>
 {% endblock %}
-
